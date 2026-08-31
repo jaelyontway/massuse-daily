@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f1ea" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="MoM Earnings" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Daily earnings</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1>Daily earnings</h1>
+      <p class="subtitle">Enter price and tips. Actual earn and 總共 fill in for you.</p>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="export-day" class="btn primary">Export this day CSV</button>
+      <button type="button" id="export-all" class="btn">Export all days CSV</button>
+      <a class="btn" href="/logout">Log out</a>
+    </div>
+  </header>
+
+  <section class="day-area">
+    <div class="calendar-wrap">
+      <div class="calendar-toolbar">
+        <button type="button" id="calendar-toggle" class="btn">Calendar</button>
+        <button type="button" id="save-day" class="btn primary">Save</button>
+        <button type="button" id="install-app" class="btn" hidden>Install</button>
+        <span class="save-status" id="save-status" hidden></span>
+        <button type="button" id="delete-day" class="btn danger">Delete this day</button>
+      </div>
+      <div id="calendar" class="calendar"></div>
+    </div>
+  </section>
+
+  <details class="rules">
+    <summary>How actual earn is calculated</summary>
+    <p class="shortcut-note">
+      Mon–Thu open with 6 people, Fri–Sun with 9.
+      Click a calendar day to open or create that sheet.
+    </p>
+    <p class="shortcut-note">
+      <strong>Shortcuts:</strong>
+      <kbd>↑</kbd> move up one cell.
+      <kbd>↵</kbd> on the right of the last person adds another masseuse.
+      <kbd>Shift</kbd>+<kbd>+</kbd> also adds a masseuse.
+      <kbd>+ row</kbd> adds a service row to that person and the other people on the same row.
+      <kbd>Ctrl</kbd>+<kbd>S</kbd> hard save (this browser and the records files).
+      In a price box, <kbd>+</kbd> still means combine, like 30指+30身.
+    </p>
+    <ul>
+      <li>Packages: <strong>30 → 20</strong>, <strong>60 → 30</strong>, <strong>90 → 45</strong>, <strong>120 → 60</strong></li>
+      <li>Other minutes: <strong>0–30</strong> each min × 20/30, <strong>30–60</strong> each min × 25/30, <strong>after 60</strong> = 1hr earn 30 + extra min × $0.50, then go to the lower integer. Example: 20 → 13.33, 45 → 37.5, <strong>75分 → 30+7 = 37</strong> ((45−30)/2 = 7.5 → 7), 80 → 40</li>
+      <li><strong>FM</strong>: 60FM → 25, 90FM → 40 (lowercase ok: 60fm)</li>
+      <li><strong>120m+f</strong> (or 120M+F / 120f+m): 60 min body 30 + 60 min facial 25 = <strong>55</strong></li>
+      <li><strong>大套</strong> → 80, <strong>大套M</strong> → 60, <strong>大套F</strong> → 20 (m / f lowercase ok)</li>
+      <li>Add-ons (can stack): <strong>小套 +2</strong>, <strong>脚 +2</strong>, <strong>手 +2</strong>, <strong>头 +5</strong> (but <strong>30头 → 20</strong>, no extra +5), <strong>bian +5</strong>, <strong>cupping +10</strong></li>
+      <li>Combined with <strong>+</strong>: each part is calculated, then added. Example: 30指+30身 → 30 + 20 = 50</li>
+      <li>總共 = actual earn + tips. Empty or 0 tip adds 0.</li>
+    </ul>
+  </details>
+
+  <main>
+    <div class="sheet-date" id="sheet-date"></div>
+    <p class="name-error" id="name-error" hidden></p>
+    <div class="people-grid" id="people-grid"></div>
+    <p class="empty-hint" id="empty-hint" hidden>No people on this day. Click ↵ or press Shift++.</p>
+  </main>
+
+  <section class="range-totals">
+    <div class="range-head">
+      <h2>Totals based on dates</h2>
+      <div class="range-field">
+        <span class="range-day-count" id="range-day-count"></span>
+        <label for="range-from">From</label>
+        <input id="range-from" type="text" inputmode="numeric" placeholder="7/31" autocomplete="off" />
+        <label for="range-to">To</label>
+        <input id="range-to" type="text" inputmode="numeric" placeholder="8/17" autocomplete="off" />
+        <button type="button" id="range-apply" class="btn primary">Update totals</button>
+      </div>
+    </div>
+    <table class="totals-table">
+      <thead>
+        <tr>
+          <th>Masseuse</th>
+          <th>actual earn</th>
+          <th>tips</th>
+          <th>總共</th>
+        </tr>
+      </thead>
+      <tbody id="range-totals-body"></tbody>
+      <tfoot>
+        <tr>
+          <th>All</th>
+          <th id="range-sum-earn"></th>
+          <th id="range-sum-tips"></th>
+          <th id="range-sum-total"></th>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
+
+  <section class="daily-earnings">
+    <h2>Daily earnings by masseuse</h2>
+    <div class="daily-scroll">
+      <table class="totals-table daily-table">
+        <thead id="daily-head"></thead>
+        <tbody id="daily-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script src="records/records-data.js"></script>
+  <script src="app.js?v=32"></script>
+</body>
+</html>

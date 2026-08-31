@@ -1,0 +1,13 @@
+name = "massageonmain-daily"
+main = "worker.js"
+compatibility_date = "2026-08-01"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = true
+
+[[kv_namespaces]]
+binding = "RECORDS"
+id = "placeholder"
+preview_id = "placeholder"
